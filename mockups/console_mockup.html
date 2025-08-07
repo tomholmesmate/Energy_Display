@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Energy IHD - UI Mockup</title>
+    <style>
+        body {
+            font-family: 'Courier New', monospace;
+            background-color: #000;
+            color: #00ff00;
+            margin: 0;
+            padding: 20px;
+        }
+        
+        .device-frame {
+            width: 400px;
+            height: 300px;
+            border: 3px solid #333;
+            border-radius: 10px;
+            background-color: #111;
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .screen {
+            width: 100%;
+            height: 100%;
+            padding: 10px;
+            box-sizing: border-box;
+            font-size: 12px;
+            line-height: 1.2;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid #333;
+            padding-bottom: 5px;
+            margin-bottom: 10px;
+        }
+        
+        .main-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .power-display {
+            text-align: center;
+            font-size: 16px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 10px 0;
+        }
+        
+        .status-bar {
+            display: flex;
+            margin: 0 10px;
+        }
+        
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            margin: 0 1px;
+            border-radius: 50%;
+        }
+        
+        .dot-filled { background-color: #00ff00; }
+        .dot-empty { background-color: #333; }
+        .dot-warning { background-color: #ffff00; }
+        .dot-danger { background-color: #ff0000; }
+        
+        .budget-section {
+            width: 100%;
+            margin: 15px 0;
+        }
+        
+        .budget-text {
+            font-size: 11px;
+            margin-bottom: 5px;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background-color: #333;
+            border: 1px solid #555;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background-color: #00ff00;
+            transition: width 0.3s ease;
+        }
+        
+        .footer {
+            display: flex;
+            justify-content: space-around;
+            border-top: 1px solid #333;
+            padding-top: 5px;
+            font-size: 10px;
+        }
+        
+        .tab {
+            padding: 2px 6px;
+            border: 1px solid #333;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        
+        .tab:hover {
+            background-color: #222;
+        }
+        
+        .tab.active {
+            background-color: #333;
+            color: #fff;
+        }
+        
+        .button {
+            padding: 2px 8px;
+            border: 1px solid #555;
+            background-color: #222;
+            color: #00ff00;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        
+        .button:hover {
+            background-color: #333;
+        }
+        
+        .info-panel {
+            width: 600px;
+            margin: 20px auto;
+            background-color: #222;
+            padding: 20px;
+            border-radius: 5px;
+            border: 1px solid #444;
+        }
+        
+        .menu-mockup {
+            width: 400px;
+            height: 300px;
+            border: 3px solid #333;
+            border-radius: 10px;
+            background-color: #111;
+            margin: 20px auto;
+            padding: 10px;
+            box-sizing: border-box;
+            display: none;
+        }
+        
+        .menu-item {
+            padding: 5px 10px;
+            border: 1px solid #333;
+            margin: 2px 0;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        
+        .menu-item:hover {
+            background-color: #333;
+        }
+        
+        .menu-item.selected {
+            background-color: #444;
+            border-color: #00ff00;
+        }
+        
+        .controls {
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .control-button {
+            padding: 8px 16px;
+            margin: 0 5px;
+            background-color: #333;
+            color: #00ff00;
+            border: 1px solid #555;
+            cursor: pointer;
+            border-radius: 3px;
+        }
+        
+        .control-button:hover {
+            background-color: #444;
+        }
+    </style>
+</head>
+<body>
+    <h1 style="text-align: center; color: #00ff00;">UK-Style Energy IHD - UI Mockup</h1>
+    
+    <div class="controls">
+        <button class="control-button" onclick="showMainScreen()">Main Screen</button>
+        <button class="control-button" onclick="showMenu()">Menu System</button>
+        <button class="control-button" onclick="updatePowerUsage()">Simulate Usage Change</button>
+        <button class="control-button" onclick="toggleBudgetStatus()">Toggle Budget Status</button>
+    </div>
+    
+    <!-- Main Screen Mockup -->
+    <div id="main-screen" class="device-frame">
+        <div class="screen">
+            <div class="header">
+                <span id="current-time">14:30:22</span>
+                <span id="current-date">Tuesday, Jan 7</span>
+            </div>
+            
+            <div class="main-content">
+                <div class="power-display">
+                    <div id="power-reading">2.34 kW</div>
+                    <div style="font-size: 12px; font-weight: normal;" id="cost-reading">$1.23/hour</div>
+                </div>
+                
+                <div class="status-indicator">
+                    <div class="status-bar" id="status-bar">
+                        <div class="status-dot dot-filled"></div>
+                        <div class="status-dot dot-filled"></div>
+                        <div class="status-dot dot-filled"></div>
+                        <div class="status-dot dot-warning"></div>
+                        <div class="status-dot dot-empty"></div>
+                        <div class="status-dot dot-empty"></div>
+                        <div class="status-dot dot-empty"></div>
+                        <div class="status-dot dot-empty"></div>
+                        <div class="status-dot dot-empty"></div>
+                        <div class="status-dot dot-empty"></div>
+                    </div>
+                    <span id="status-text" style="margin-left: 10px;">MEDIUM</span>
+                </div>
+            </div>
+            
+            <div class="budget-section">
+                <div class="budget-text" id="budget-text">TODAY: $4.56  BUDGET: $8.00</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="budget-progress" style="width: 57%;"></div>
+                </div>
+                <div class="budget-text" style="text-align: center; margin-top: 3px;">
+                    <span id="budget-percentage">57%</span> 
+                    <span id="budget-status">(ON TRACK)</span>
+                </div>
+            </div>
+            
+            <div class="footer">
+                <div class="tab active" onclick="selectTab(this, 'now')">NOW</div>
+                <div class="tab" onclick="selectTab(this, 'today')">TODAY</div>
+                <div class="tab" onclick="selectTab(this, 'week')">WEEK</div>
+                <div class="tab" onclick="selectTab(this, 'month')">MONTH</div>
+                <div class="tab" onclick="selectTab(this, 'year')">YEAR</div>
+            </div>
+            
+            <div style="text-align: center; margin-top: 8px; font-size: 10px;">
+                <span class="button" onclick="refreshData()">🔄 REFRESH</span>
+                <span class="button" onclick="showMenu()">⚙️ MENU</span>
+                <span class="button" onclick="toggleMode()">💡 MODE</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Menu System Mockup -->
+    <div id="menu-screen" class="menu-mockup">
+        <div style="text-align: center; font-weight: bold; margin-bottom: 15px; border-bottom: 1px solid #333; padding-bottom: 5px;">
+            MAIN MENU
+        </div>
+        
+        <div class="menu-item selected">📊 Usage History</div>
+        <div class="menu-item">💰 Budget Management</div>
+        <div class="menu-item">🖥️ Display Settings</div>
+        <div class="menu-item">⚙️ System Settings</div>
+        <div class="menu-item">❓ About & Help</div>
+        
+        <div style="position: absolute; bottom: 10px; left: 10px; right: 10px; text-align: center; font-size: 10px;">
+            <span class="button">↑↓ NAVIGATE</span>
+            <span class="button">✓ SELECT</span>
+            <span class="button">← BACK</span>
+        </div>
+    </div>
+    
+    <!-- Information Panel -->
+    <div class="info-panel">
+        <h3 style="color: #00ff00; margin-top: 0;">UI Component Features:</h3>
+        
+        <h4>Main Screen Elements:</h4>
+        <ul style="color: #ccc;">
+            <li><strong>Header:</strong> Real-time clock and date display</li>
+            <li><strong>Power Display:</strong> Current usage in kW and $/hour</li>
+            <li><strong>Status Indicator:</strong> Visual usage level (LOW/MEDIUM/HIGH) with dot bar</li>
+            <li><strong>Budget Section:</strong> Daily spending vs budget with progress bar</li>
+            <li><strong>Time Period Tabs:</strong> Switch between Now/Today/Week/Month/Year views</li>
+            <li><strong>Action Buttons:</strong> Refresh data, open menu, toggle display mode</li>
+        </ul>
+        
+        <h4>Menu System:</h4>
+        <ul style="color: #ccc;">
+            <li><strong>Hierarchical Navigation:</strong> Main menu → submenus</li>
+            <li><strong>Touch & Button Support:</strong> Both interfaces supported</li>
+            <li><strong>Settings Management:</strong> Display, network, system configuration</li>
+            <li><strong>Budget Tools:</strong> Set budgets, view alerts, track history</li>
+        </ul>
+        
+        <h4>Hardware Abstraction:</h4>
+        <ul style="color: #ccc;">
+            <li><strong>Console Display:</strong> Current mockup for development</li>
+            <li><strong>E-ink Ready:</strong> Designed for e-ink display deployment</li>
+            <li><strong>ESP32 Compatible:</strong> Optimized for microcontroller constraints</li>
+            <li><strong>Touch/Button Input:</strong> Flexible input handling system</li>
+        </ul>
+        
+        <h4>Integration Points:</h4>
+        <ul style="color: #ccc;">
+            <li><strong>AMP API:</strong> Ready for real smart meter integration</li>
+            <li><strong>Mock Data:</strong> Realistic simulation for development</li>
+            <li><strong>Budget Tracking:</strong> Persistent budget management</li>
+            <li><strong>Settings Storage:</strong> Configuration persistence</li>
+        </ul>
+    </div>
+    
+    <script>
+        // Simulation variables
+        let currentPower = 2.34;
+        let currentCost = 1.23;
+        let dailySpent = 4.56;
+        let dailyBudget = 8.00;
+        let budgetWarning = false;
+        
+        function updateTime() {
+            const now = new Date();
+            document.getElementById('current-time').textContent = now.toLocaleTimeString();
+            document.getElementById('current-date').textContent = now.toLocaleDateString('en-AU', {
+                weekday: 'long',
+                month: 'short',
+                day: 'numeric'
+            });
+        }
+        
+        function updatePowerUsage() {
+            // Simulate power usage change
+            currentPower = Math.max(0.2, Math.random() * 4);
+            currentCost = currentPower * (Math.random() > 0.5 ? 0.36 : 0.22);
+            
+            document.getElementById('power-reading').textContent = currentPower.toFixed(2) + ' kW';
+            document.getElementById('cost-reading').textContent = '$' + currentCost.toFixed(2) + '/hour';
+            
+            // Update status indicator
+            updateStatusIndicator();
+        }
+        
+        function updateStatusIndicator() {
+            const statusBar = document.getElementById('status-bar');
+            const statusText = document.getElementById('status-text');
+            const dots = statusBar.querySelectorAll('.status-dot');
+            
+            let level, filledDots, statusColor;
+            
+            if (currentPower < 1.0) {
+                level = 'LOW';
+                filledDots = 2;
+                statusColor = 'dot-filled';
+            } else if (currentPower < 2.5) {
+                level = 'MEDIUM';
+                filledDots = 5;
+                statusColor = 'dot-warning';
+            } else {
+                level = 'HIGH';
+                filledDots = 8;
+                statusColor = 'dot-danger';
+            }
+            
+            // Update dots
+            dots.forEach((dot, index) => {
+                dot.className = 'status-dot ' + 
+                    (index < filledDots ? statusColor : 'dot-empty');
+            });
+            
+            statusText.textContent = level;
+        }
+        
+        function toggleBudgetStatus() {
+            budgetWarning = !budgetWarning;
+            
+            if (budgetWarning) {
+                dailySpent = 7.20;
+                document.getElementById('budget-percentage').textContent = '90%';
+                document.getElementById('budget-status').textContent = '(WARNING)';
+                document.getElementById('budget-progress').style.width = '90%';
+                document.getElementById('budget-progress').style.backgroundColor = '#ffff00';
+            } else {
+                dailySpent = 4.56;
+                document.getElementById('budget-percentage').textContent = '57%';
+                document.getElementById('budget-status').textContent = '(ON TRACK)';
+                document.getElementById('budget-progress').style.width = '57%';
+                document.getElementById('budget-progress').style.backgroundColor = '#00ff00';
+            }
+            
+            document.getElementById('budget-text').textContent = 
+                `TODAY: $${dailySpent.toFixed(2)}  BUDGET: $${dailyBudget.toFixed(2)}`;
+        }
+        
+        function selectTab(element, period) {
+            // Remove active class from all tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Add active class to clicked tab
+            element.classList.add('active');
+            
+            console.log('Selected period:', period);
+            // In real implementation, this would change the data view
+        }
+        
+        function showMainScreen() {
+            document.getElementById('main-screen').style.display = 'block';
+            document.getElementById('menu-screen').style.display = 'none';
+        }
+        
+        function showMenu() {
+            document.getElementById('main-screen').style.display = 'none';
+            document.getElementById('menu-screen').style.display = 'block';
+        }
+        
+        function refreshData() {
+            console.log('Refreshing data...');
+            updatePowerUsage();
+            // Flash effect
+            document.querySelector('.screen').style.opacity = '0.7';
+            setTimeout(() => {
+                document.querySelector('.screen').style.opacity = '1';
+            }, 200);
+        }
+        
+        function toggleMode() {
+            console.log('Toggling display mode...');
+            const body = document.body;
+            if (body.style.backgroundColor === 'rgb(255, 255, 255)') {
+                // Switch back to night mode
+                body.style.backgroundColor = '#000';
+                body.style.color = '#00ff00';
+            } else {
+                // Switch to day mode
+                body.style.backgroundColor = '#fff';
+                body.style.color = '#333';
+            }
+        }
+        
+        // Initialize
+        updateTime();
+        setInterval(updateTime, 1000);
+        updateStatusIndicator();
+        
+        // Add some menu item selection handlers
+        document.querySelectorAll('.menu-item').forEach(item => {
+            item.addEventListener('click', function() {
+                document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('selected'));
+                this.classList.add('selected');
+                console.log('Selected menu item:', this.textContent);
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ESP32 Energy Display - Custom History View</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f5f5f5;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .subtitle {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 20px;
+        }
+        
+        .display-container {
+            background: linear-gradient(45deg, #ddd, #eee);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+        
+        .eink-display {
+            width: 592px;  /* 296 * 2 scale */
+            height: 256px; /* 128 * 2 scale */
+            background-color: #f8f8f8;
+            border: 3px solid #333;
+            border-radius: 5px;
+            position: relative;
+            font-family: Arial, sans-serif;
+            overflow: hidden;
+        }
+        
+        .display-content {
+            padding: 8px;
+            height: 100%;
+            position: relative;
+        }
+        
+        /* Header row */
+        .header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+        
+        .wifi-status {
+            color: green;
+        }
+        
+        .wifi-status.offline {
+            color: red;
+        }
+        
+        .electricity-title {
+            font-size: 12px;
+            color: #000;
+        }
+        
+        .time-display {
+            font-size: 11px;
+            color: #000;
+        }
+        
+        /* Tabs */
+        .tabs-row {
+            display: flex;
+            margin-bottom: 15px;
+        }
+        
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 3px 2px;
+            border: 1px solid #000;
+            font-size: 9px;
+            font-weight: bold;
+            cursor: pointer;
+            background: white;
+            color: black;
+        }
+        
+        .tab.active {
+            background: black;
+            color: white;
+        }
+        
+        /* Main content area */
+        .content-area {
+            display: flex;
+            height: 140px;
+        }
+        
+        .chart-area {
+            flex: 2;
+            border: 1px solid #000;
+            position: relative;
+            background: white;
+            margin-right: 10px;
+        }
+        
+        .totals-area {
+            flex: 1;
+            padding: 8px;
+            font-size: 10px;
+        }
+        
+        .total-label {
+            font-weight: bold;
+            margin-bottom: 3px;
+        }
+        
+        .total-cost {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .total-cost.low {
+            color: #28a745;
+        }
+        
+        .total-cost.medium {
+            color: #fd7e14;
+        }
+        
+        .total-cost.high {
+            color: #dc3545;
+        }
+        
+        .total-kwh {
+            font-size: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .current-usage {
+            font-size: 9px;
+            color: #666;
+        }
+        
+        .current-kw {
+            font-weight: bold;
+            font-size: 12px;
+        }
+        
+        .current-kw.low {
+            color: #28a745;
+        }
+        
+        .current-kw.medium {
+            color: #fd7e14;
+        }
+        
+        .current-kw.high {
+            color: #dc3545;
+        }
+        
+        /* Chart styles */
+        .chart {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+        
+        .bar {
+            position: absolute;
+            bottom: 20px;
+            border: 1px solid #333;
+        }
+        
+        .bar.low {
+            background: #90EE90;
+        }
+        
+        .bar.medium {
+            background: #32CD32;
+        }
+        
+        .bar.high {
+            background: #228B22;
+        }
+        
+        .bar-label {
+            position: absolute;
+            bottom: 5px;
+            font-size: 7px;
+            text-align: center;
+            transform: translateX(-50%);
+        }
+        
+        .y-axis-label {
+            position: absolute;
+            left: 2px;
+            font-size: 7px;
+            color: #666;
+        }
+        
+        /* Controls */
+        .controls {
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            margin: 0 5px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        
+        .btn:hover {
+            background: #0056b3;
+        }
+        
+        .data-info {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 15px;
+            margin-top: 20px;
+            width: 600px;
+            font-size: 12px;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="title">ESP32 Energy Display - Custom History View</div>
+        <div class="subtitle">WiFi | History | Time + Tabs with Bar Charts (No Budget/Peak Hours)</div>
+    </div>
+    
+    <div class="display-container">
+        <div class="eink-display">
+            <div class="display-content">
+                <!-- Header Row -->
+                <div class="header-row">
+                    <div class="wifi-status" id="wifi-status">WiFi: ON</div>
+                    <div class="electricity-title">Electricity History</div>
+                    <div class="time-display" id="time-display">--:--</div>
+                </div>
+                
+                <!-- Tabs Row -->
+                <div class="tabs-row">
+                    <div class="tab active" data-tab="day">Day</div>
+                    <div class="tab" data-tab="week">Week</div>
+                    <div class="tab" data-tab="month">Month</div>
+                    <div class="tab" data-tab="year">Year</div>
+                </div>
+                
+                <!-- Content Area -->
+                <div class="content-area">
+                    <div class="chart-area">
+                        <div class="chart" id="chart">
+                            <!-- Chart bars will be generated by JavaScript -->
+                        </div>
+                    </div>
+                    
+                    <div class="totals-area">
+                        <div class="total-label" id="total-label">Today Total:</div>
+                        <div class="total-cost" id="total-cost">$--.--</div>
+                        <div class="total-kwh" id="total-kwh">-- kWh</div>
+                        
+                        <div class="current-usage">
+                            <div>Current:</div>
+                            <div class="current-kw" id="current-kw">-.-- kW</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="controls">
+        <button class="btn" onclick="updateDisplay()">Update Now</button>
+        <button class="btn" onclick="toggleWiFi()" id="wifi-btn">Toggle WiFi</button>
+        <button class="btn" onclick="toggleAutoUpdate()" id="auto-btn">Auto Update: ON</button>
+    </div>
+    
+    <div class="data-info">
+        <h3 style="margin-top: 0; color: #333;">Custom Layout Features</h3>
+        <div class="info-grid">
+            <div><strong>Header:</strong> WiFi | History | Time</div>
+            <div><strong>Tabs:</strong> Day/Week/Month/Year periods</div>
+            <div><strong>Chart:</strong> Green bars - darker = higher usage</div>
+            <div><strong>Totals:</strong> Large $ amounts with color coding</div>
+            <div><strong>Rate:</strong> Fixed $0.25/kWh (no peak/off-peak)</div>
+            <div><strong>Colors:</strong> Green (low) → Orange (med) → Red (high)</div>
+        </div>
+        
+        <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #dee2e6; font-size: 11px; color: #666;">
+            <p><strong>What you're seeing:</strong> This matches your requested layout with WiFi status, 
+            electricity history title, 24-hour time, switchable tabs, bar charts, and period totals. 
+            Budget tracking and peak hour features have been removed as requested.</p>
+        </div>
+    </div>
+
+    <script>
+        // Data and state
+        let currentTab = 'day';
+        let autoUpdate = true;
+        let wifiConnected = true;
+        const baseRate = 0.25; // $0.25/kWh - no peak/off-peak
+        
+        // Data generators
+        function generateDayData() {
+            const data = [];
+            for (let hour = 0; hour < 24; hour++) {
+                let kw;
+                if (hour >= 6 && hour <= 8) {
+                    kw = 1.8 + Math.random() * 0.7;
+                } else if (hour >= 17 && hour <= 21) {
+                    kw = 2.2 + Math.random() * 1.0;
+                } else if (hour >= 22 && hour <= 23) {
+                    kw = 1.5 + Math.random() * 0.5;
+                } else {
+                    kw = 0.9 + Math.random() * 0.5;
+                }
+                
+                kw = Math.max(0.1, kw);
+                const cost = kw * baseRate;
+                
+                data.push({
+                    label: `${hour.toString().padStart(2, '0')}:00`,
+                    kw: Math.round(kw * 100) / 100,
+                    cost: Math.round(cost * 1000) / 1000
+                });
+            }
+            return data;
+        }
+        
+        function generateWeekData() {
+            const data = [];
+            const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+            for (let day = 0; day < 7; day++) {
+                const dayData = generateDayData();
+                const totalKw = dayData.reduce((sum, h) => sum + h.kw, 0);
+                const totalCost = dayData.reduce((sum, h) => sum + h.cost, 0);
+                
+                data.push({
+                    label: days[day],
+                    kw: Math.round(totalKw * 10) / 10,
+                    cost: Math.round(totalCost * 100) / 100
+                });
+            }
+            return data;
+        }
+        
+        function generateMonthData() {
+            const data = [];
+            for (let day = 1; day <= 30; day++) {
+                const dayData = generateDayData();
+                const totalKw = dayData.reduce((sum, h) => sum + h.kw, 0);
+                const totalCost = dayData.reduce((sum, h) => sum + h.cost, 0);
+                
+                data.push({
+                    label: day.toString(),
+                    kw: Math.round(totalKw * 10) / 10,
+                    cost: Math.round(totalCost * 100) / 100
+                });
+            }
+            return data;
+        }
+        
+        function generateYearData() {
+            const data = [];
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+                          'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            for (let month = 0; month < 12; month++) {
+                const monthlyKw = 600 + Math.random() * 200; // Base monthly usage
+                const monthlyCost = monthlyKw * baseRate;
+                
+                data.push({
+                    label: months[month],
+                    kw: Math.round(monthlyKw),
+                    cost: Math.round(monthlyCost * 100) / 100
+                });
+            }
+            return data;
+        }
+        
+        function getCurrentData() {
+            switch(currentTab) {
+                case 'day': return generateDayData();
+                case 'week': return generateWeekData();
+                case 'month': return generateMonthData();
+                case 'year': return generateYearData();
+                default: return generateDayData();
+            }
+        }
+        
+        function getTotalLabels() {
+            const labels = {
+                'day': 'Today Total:',
+                'week': 'Week Total:',
+                'month': 'Month Total:',
+                'year': 'Year Total:'
+            };
+            return labels[currentTab] || 'Total:';
+        }
+        
+        function drawChart(data) {
+            const chartElement = document.getElementById('chart');
+            chartElement.innerHTML = '';
+            
+            if (!data || data.length === 0) return;
+            
+            const maxCost = Math.max(...data.map(d => d.cost));
+            const chartWidth = chartElement.clientWidth - 20;
+            const chartHeight = chartElement.clientHeight - 30;
+            const barWidth = chartWidth / data.length;
+            
+            // Draw bars
+            data.forEach((item, index) => {
+                const barHeight = (item.cost / maxCost) * chartHeight * 0.8;
+                const barLeft = 10 + (index * barWidth) + (barWidth * 0.1);
+                const barActualWidth = barWidth * 0.8;
+                
+                // Determine bar color based on cost level
+                const costPercentage = item.cost / maxCost;
+                let barClass = 'bar ';
+                if (costPercentage < 0.3) {
+                    barClass += 'low';
+                } else if (costPercentage < 0.6) {
+                    barClass += 'medium';
+                } else {
+                    barClass += 'high';
+                }
+                
+                // Create bar
+                const bar = document.createElement('div');
+                bar.className = barClass;
+                bar.style.left = `${barLeft}px`;
+                bar.style.width = `${barActualWidth}px`;
+                bar.style.height = `${barHeight}px`;
+                chartElement.appendChild(bar);
+                
+                // Create label (show every other for space)
+                if (data.length <= 12 || index % 2 === 0) {
+                    const label = document.createElement('div');
+                    label.className = 'bar-label';
+                    label.style.left = `${barLeft + barActualWidth/2}px`;
+                    label.textContent = item.label;
+                    chartElement.appendChild(label);
+                }
+            });
+            
+            // Y-axis labels
+            for (let i = 0; i <= 2; i++) {
+                const value = (maxCost / 2) * i;
+                const y = chartHeight - (i * chartHeight / 2) + 10;
+                
+                const yLabel = document.createElement('div');
+                yLabel.className = 'y-axis-label';
+                yLabel.style.top = `${y}px`;
+                yLabel.textContent = `$${value.toFixed(1)}`;
+                chartElement.appendChild(yLabel);
+            }
+        }
+        
+        function updateDisplay() {
+            // Update time
+            const now = new Date();
+            document.getElementById('time-display').textContent = 
+                `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+            
+            // Update WiFi status
+            document.getElementById('wifi-status').textContent = 
+                wifiConnected ? 'WiFi: ON' : 'WiFi: OFF';
+            document.getElementById('wifi-status').className = 
+                `wifi-status ${wifiConnected ? '' : 'offline'}`;
+            
+            // Get current data
+            const data = getCurrentData();
+            
+            // Update totals
+            const totalCost = data.reduce((sum, item) => sum + item.cost, 0);
+            const totalKw = data.reduce((sum, item) => sum + item.kw, 0);
+            
+            document.getElementById('total-label').textContent = getTotalLabels();
+            document.getElementById('total-cost').textContent = `$${totalCost.toFixed(2)}`;
+            document.getElementById('total-kwh').textContent = `${totalKw.toFixed(1)} kWh`;
+            
+            // Color total cost based on amount
+            const totalCostElement = document.getElementById('total-cost');
+            if (totalCost < 5) {
+                totalCostElement.className = 'total-cost low';
+            } else if (totalCost < 15) {
+                totalCostElement.className = 'total-cost medium';
+            } else {
+                totalCostElement.className = 'total-cost high';
+            }
+            
+            // Update current usage (simulate current reading)
+            const currentKw = 1.2 + Math.random() * 0.8;
+            document.getElementById('current-kw').textContent = `${currentKw.toFixed(1)} kW`;
+            
+            // Color current usage based on level
+            const currentKwElement = document.getElementById('current-kw');
+            if (currentKw < 1.0) {
+                currentKwElement.className = 'current-kw low';
+            } else if (currentKw < 2.5) {
+                currentKwElement.className = 'current-kw medium';
+            } else {
+                currentKwElement.className = 'current-kw high';
+            }
+            
+            // Update chart
+            drawChart(data);
+        }
+        
+        function toggleWiFi() {
+            wifiConnected = !wifiConnected;
+            updateDisplay();
+        }
+        
+        function toggleAutoUpdate() {
+            autoUpdate = !autoUpdate;
+            document.getElementById('auto-btn').textContent = `Auto Update: ${autoUpdate ? 'ON' : 'OFF'}`;
+        }
+        
+        // Tab switching
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                // Remove active class from all tabs
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                
+                // Add active class to clicked tab
+                this.classList.add('active');
+                
+                // Update current tab
+                currentTab = this.getAttribute('data-tab');
+                
+                // Update display
+                updateDisplay();
+            });
+        });
+        
+        // Auto update every 10 seconds
+        setInterval(() => {
+            if (autoUpdate) {
+                updateDisplay();
+            }
+        }, 10000);
+        
+        // Initial update
+        updateDisplay();
+        
+        console.log('ESP32 Custom Energy Display loaded');
+        console.log('Features: WiFi status, History tabs, Bar charts, Period totals');
+        console.log('No budget tracking or peak hours as requested');
+    </script>
+</body>
+</html>

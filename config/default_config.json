@@ -1,0 +1,46 @@
+{
+  "display": {
+    "brightness": 100,
+    "night_mode": false,
+    "screen_timeout": 300,
+    "display_type": "console",
+    "units_power": "kW",
+    "units_currency": "$"
+  },
+  "network": {
+    "wifi_ssid": "",
+    "wifi_password": "",
+    "api_endpoint": "https://api.example.com/v1",
+    "api_key": "",
+    "update_interval": 30,
+    "timeout": 10
+  },
+  "usage": {
+    "usage_threshold_low": 1.0,
+    "usage_threshold_medium": 2.5,
+    "data_source": "mock",
+    "fuel_types": ["electricity"]
+  },
+  "budget": {
+    "budget_warning_threshold": 80,
+    "budget_critical_threshold": 100,
+    "default_currency": "AUD",
+    "budget_alerts_enabled": true,
+    "daily_budget_default": 8.0,
+    "weekly_budget_default": 50.0,
+    "monthly_budget_default": 200.0
+  },
+  "system": {
+    "language": "en",
+    "sound_enabled": true,
+    "sound_volume": 50,
+    "data_directory": "data",
+    "log_level": "INFO",
+    "auto_update": true
+  },
+  "metadata": {
+    "version": "1.0.0",
+    "created": "2025-01-07",
+    "description": "UK-Style Energy IHD Default Configuration"
+  }
+}
